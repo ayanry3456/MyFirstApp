@@ -18,15 +18,13 @@ class PostViewHolder(
             published.text = post.published
             content.text = post.content
 
-            likeCount.text = formatCount(post.likes)
-            shareCount.text = formatCount(post.shares)
-            viewsCount.text = formatCount(post.views)
+            // Для кнопки лайка используем isChecked и текст
+            like.isChecked = post.likedByMe
+            like.text = formatCount(post.likes)
 
-            // Устанавливаем иконку лайка
-            like.setImageResource(
-                if (post.likedByMe) R.drawable.ic_like_filled
-                else R.drawable.ic_like_border
-            )
+            // Для репоста и просмотров - только текст
+            share.text = formatCount(post.shares)
+            views.text = formatCount(post.views)
 
             // Обработчики кликов
             like.setOnClickListener {
@@ -41,12 +39,12 @@ class PostViewHolder(
                 listener.onAvatarClick(post)
             }
 
-            // Кнопка меню с PopupMenu
             menu.setOnClickListener { view ->
                 showPopupMenu(view, post)
             }
         }
     }
+
 
     private fun showPopupMenu(anchor: View, post: Post) {
         PopupMenu(anchor.context, anchor).apply {
@@ -60,10 +58,12 @@ class PostViewHolder(
                         listener.onEdit(post)
                         true
                     }
+
                     R.id.remove -> {
                         listener.onRemove(post)
                         true
                     }
+
                     else -> false
                 }
             }
@@ -78,18 +78,20 @@ class PostViewHolder(
                 if (millions % 1.0 == 0.0) {
                     "${millions.toInt()}M"
                 } else {
-                    DecimalFormat(".").format(millions) + "M"
+                    DecimalFormat("#.#").format(millions) + "M"
                 }
             }
+
             count >= 10_000 -> "${count / 1000}K"
             count >= 1_000 -> {
                 val thousands = count / 1000.0
                 if (thousands % 1.0 == 0.0) {
                     "${thousands.toInt()}K"
                 } else {
-                    DecimalFormat(".").format(thousands) + "K"
+                    DecimalFormat("#.#").format(thousands) + "K"
                 }
             }
+
             else -> count.toString()
         }
     }
