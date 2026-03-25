@@ -17,7 +17,12 @@ import ru.sablina.myfirstapp.viewmodel.PostViewModel
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    // Было:
+    // private val viewModel: PostViewModel by viewModels()
+
+    // Стало:
     private val viewModel: PostViewModel by viewModels()
+
 
     // ID поста, который редактируется (0 = новый пост)
     private var editingPostId: Long = 0L
@@ -78,28 +83,6 @@ class MainActivity : AppCompatActivity() {
         // Наблюдение за списком постов
         viewModel.data.observe(this) { posts ->
             adapter.submitList(posts)
-        }
-
-        // Отслеживание изменений текста от пользователя
-        binding.content.addTextChangedListener { text ->
-            // Обновляем ViewModel при изменении текста пользователем
-            viewModel.changeContent(text.toString())
-        }
-
-
-
-        // Кнопка отмены редактирования
-        binding.cancel.setOnClickListener {
-            // Очищаем ID редактируемого поста
-            editingPostId = 0L
-            // Очищаем поле ввода
-            binding.content.text.clear()
-            // Скрываем панель отмены
-            binding.cancelGroup.visibility = View.GONE
-            // Скрываем клавиатуру
-            hideKeyboard(binding.content)
-            // Отменяем редактирование в ViewModel
-            viewModel.cancelEdit()
         }
     }
 
