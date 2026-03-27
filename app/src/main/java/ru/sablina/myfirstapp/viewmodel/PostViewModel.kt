@@ -4,22 +4,24 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import ru.sablina.myfirstapp.db.AppDb
+import ru.sablina.myfirstapp.repository.PostRepositorySQLiteImpl
 import ru.sablina.myfirstapp.dto.Post
 import ru.sablina.myfirstapp.repository.PostRepository
-import ru.sablina.myfirstapp.repository.PostRepositoryFileImpl  // или другую реализацию
+import ru.sablina.myfirstapp.util.DateUtils
 
 class PostViewModel(application: Application) : AndroidViewModel(application) {
-
-    // Используем файловую реализацию с передачей контекста приложения
-    private val repository: PostRepository = PostRepositoryFileImpl(application)
+    private val repository: PostRepository = PostRepositorySQLiteImpl(
+        AppDb.getInstance(application).postDao
+    )
 
     val data: LiveData<List<Post>> = repository.getAll()
 
     private val empty = Post(
         id = 0,
-        author = "",
+        author = "Я",
         content = "",
-        published = ""
+        published = DateUtils.currentDateTime()
     )
 
     private val _edited = MutableLiveData(empty)
