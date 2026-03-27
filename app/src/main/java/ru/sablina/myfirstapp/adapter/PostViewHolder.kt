@@ -29,6 +29,11 @@ class PostViewHolder(
             share.text = formatCount(post.shares)
             views.text = formatCount(post.views)
 
+            fun View.stopPropagation() {
+                isClickable = true
+                setOnClickListener { } //пустой обработчик, чтобы перехватить событие
+            }
+
             // Обработка видео
             if (post.video.isNullOrBlank()) {
                 // Если видео нет, скрываем контейнер
@@ -50,16 +55,31 @@ class PostViewHolder(
                     openVideo(post.video!!)
                 }
             }
+            root.setOnClickListener {
+                listener.onPostClick(post)
+            }
 
             // Обработчики кликов
-            like.setOnClickListener { listener.onLike(post) }
-            share.setOnClickListener { listener.onShare(post) }
-            avatar.setOnClickListener { listener.onAvatarClick(post) }
+            like.setOnClickListener {
+                listener.onLike(post)
+                it.stopPropagation()  // предотвращаем всплытие события
+            }
 
-            // Кнопка меню
+            share.setOnClickListener {
+                listener.onShare(post)
+                it.stopPropagation()
+            }
+
+            avatar.setOnClickListener {
+                listener.onAvatarClick(post)
+                it.stopPropagation()
+            }
+
             menu.setOnClickListener { view ->
                 showPopupMenu(view, post)
+                // menu не должен вызывать onPostClick
             }
+
         }
     }
 
